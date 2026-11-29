@@ -64,7 +64,7 @@ def fetch_adzuna_jobs(keyword='developer', results_per_page=10, where='india'):
         return []
 
 
-# 10 Core Tech Domains to ensure rich, diverse market data
+#core domains
 CORE_TECH_DOMAINS = [
     "Full Stack Developer",
     "Frontend Developer",
@@ -79,16 +79,11 @@ CORE_TECH_DOMAINS = [
 ]
 
 def ingest_diverse_jobs(limit_per_domain=3):
-    """
-    Loops through core tech domains, fetches real jobs from Adzuna,
-    extracts skills with Groq AI, and saves everything to PostgreSQL.
-    """
-    print(f"\n🚀 Starting Diverse Ingestion ({len(CORE_TECH_DOMAINS)} domains, {limit_per_domain} jobs each)...")
-    
+
     total_saved = 0
     total_skipped = 0
 
-    # Fetch existing categories from DB for dynamic prompt guidance
+    #Fetch existing categories from the DB
     existing_categories = list(Category.objects.values_list('name', flat=True))
 
     for domain in CORE_TECH_DOMAINS:
@@ -96,14 +91,14 @@ def ingest_diverse_jobs(limit_per_domain=3):
         raw_jobs = fetch_adzuna_jobs(keyword=domain, results_per_page=limit_per_domain)
 
         if not raw_jobs:
-            print(f"   ↳ No jobs found for {domain}")
+            print(f"No jobs found for {domain}")
             continue
 
         for job_data in raw_jobs:
             title = job_data['title']
             company = job_data['company']
 
-            # 1. Save or get the job (avoids duplicates)
+            
             job, created = Job.objects.get_or_create(
                 title=title,
                 company=company,
@@ -116,13 +111,13 @@ def ingest_diverse_jobs(limit_per_domain=3):
                 }
             )
 
-            # Skip AI if job already has skills (saves API tokens!)
+            #Skip AI if job already has skills: which will help to save tokens
             if not created and job.skills.exists():
                 print(f"   • [SKIP] {title} @ {company} (Already processed)")
                 total_skipped += 1
                 continue
 
-            # 2. Extract technical skills using AI
+            #Extract technical skills using AI
             extracted = extract_skills_with_ai(job_data['description'], existing_categories=existing_categories)
             if not extracted:
                 print(f"   • {title} @ {company} (No tech skills found)")
