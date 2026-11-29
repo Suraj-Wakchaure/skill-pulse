@@ -49,7 +49,7 @@ Keep it motivating, structured, and easy to read. Do not cut off mid-sentence.
             model="qwen/qwen3.8-27b",
             messages=[{"role": "user", "content": prompt}],
             temperature=0.3,
-            max_tokens=600
+            max_tokens=800
         )
         return response.choices[0].message.content.strip()
     except Exception as e:
