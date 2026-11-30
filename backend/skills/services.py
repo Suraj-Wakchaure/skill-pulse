@@ -1,14 +1,18 @@
-from django.contrib.messages import api
 import os
 import json
 import re
 from html import unescape
-from groq import Groq
 from dotenv import load_dotenv
+from google import genai
+from groq import Groq
 
 load_dotenv()
 
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+GEMINI_KEY = os.getenv("GEMINI_API_KEY")
+gemini_client = genai.Client(api_key=GEMINI_KEY) if GEMINI_KEY else None
+
+GROQ_KEY = os.getenv("GROQ_API_KEY")
+groq_client = Groq(api_key=GROQ_KEY) if GROQ_KEY else None
 
 DEFAULT_CATEGORIES = [
     "Frontend", "Backend", "Database", "Cloud", 
@@ -55,23 +59,42 @@ Rules:
 5. Return [] if no technical skills are mentioned.
 JSON Output:"""
 
+    content = ""
+
+    # 1. Primary Engine: Groq LPU (Sub-second, ultra-fast JSON extraction)
+    if groq_client:
+        try:
+            response = groq_client.chat.completions.create(
+                model="qwen/qwen3.8-27b",
+                messages=[{"role": "user", "content": prompt}],
+                temperature=0.1,
+                max_tokens=600,
+            )
+            content = response.choices[0].message.content.strip()
+        except Exception as e:
+            print(f"⚠️ Groq extraction failed, falling back to Gemini: {e}")
+
+    # 2. Fallback Engine: Google Gemini (if Groq fails or is unavailable)
+    if not content and gemini_client:
+        try:
+            response = gemini_client.models.generate_content(
+                model="gemini-3.5-flash-lite",
+                contents=prompt
+            )
+            if response and response.text:
+                content = response.text.strip()
+        except Exception as e:
+            print(f"⚠️ Gemini extraction fallback failed: {e}")
+
+    if not content:
+        return []
+
     try:
-        response = client.chat.completions.create(
-            model="qwen/qwen3.8-27b",
-            messages=[{"role": "user", "content": prompt}],
-            temperature=0.1,
-            max_tokens=400,
-        )
-
-        content = response.choices[0].message.content.strip()
-
         match = re.search(r'\[.*\]', content, re.DOTALL)
-
         if not match:
             return []
         
         extracted_items = json.loads(match.group(0))
-
         valid_skills = []
 
         for item in extracted_items:
@@ -81,20 +104,18 @@ JSON Output:"""
             raw_name = item.get("name")
             raw_category = item.get("category")
 
-            if isinstance(raw_name,str) and isinstance(raw_category, str):
+            if isinstance(raw_name, str) and isinstance(raw_category, str):
                 name = raw_name.strip()
                 category = raw_category.strip()
                 if len(name) > 1 and len(category) > 1:
-                    valid_skills.append(
-                        {
-                            "name": name,
-                            "category": category.title()
-                        }
-                    )
+                    valid_skills.append({
+                        "name": name,
+                        "category": category.title()
+                    })
                 
         return valid_skills
         
     except Exception as e:
-        print(f"Error in extract_skills_with_ai: {e}")
+        print(f"Error parsing extracted skills JSON: {e}")
         return []
 
