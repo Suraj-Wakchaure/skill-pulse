@@ -3,21 +3,16 @@
 import os
 import re
 from collections import Counter
-from django.db.models import Q
 from dotenv import load_dotenv
 from google import genai
-from groq import Groq
 from jobs.models import Job
 from skills.models import Skill
 
 load_dotenv()
 
-# Initialize AI Clients
+# Dedicated Roadmap Engine: Google Gemini 3.5 Flash-Lite
 GEMINI_KEY = os.getenv("GEMINI_API_KEY")
 gemini_client = genai.Client(api_key=GEMINI_KEY) if GEMINI_KEY else None
-
-GROQ_KEY = os.getenv("GROQ_API_KEY")
-groq_client = Groq(api_key=GROQ_KEY) if GROQ_KEY else None
 
 # Common role filler words that should not be used as isolated domain anchors
 ROLE_STOP_WORDS = {
@@ -50,7 +45,10 @@ For each missing skill:
 2. **When to learn it** (e.g. Immediate priority, After mastering X)
 3. **Recommended free project or practice goal**
 
-Keep it motivating, structured, and complete. Ensure all sections finish cleanly without truncation.
+Formatting rules:
+- Use clean headings and bullet points only.
+- Do NOT use Markdown pipe tables.
+- Keep it motivating, structured, and complete without cutting off mid-sentence.
 """
     # Dedicated Roadmap Engine: Google Gemini 3.5 Flash-Lite (Verified 100% Active & Free)
     if gemini_client:
@@ -67,14 +65,16 @@ Keep it motivating, structured, and complete. Ensure all sections finish cleanly
     return "AI Roadmap generation is currently unavailable. Please focus on the priority skills listed above."
 
 
+def _has_term(text, term):
+    """Whole-token case-insensitive match that preserves symbols like C#, C++, .NET."""
+    if not text or not term:
+        return False
+    left = r'' if term[0] == '.' else r'(?<!\w)'
+    right = r'(?!\w)' if term[-1].isalnum() else r'(?=[\s,.;:!?/()\[\]]|$)'
+    return bool(re.search(left + re.escape(term) + right, text, re.IGNORECASE))
+
+
 def get_matching_jobs(target_role):
-    """
-    Tiered Graduated Search:
-    Tier 1: Exact phrase match
-    Tier 2: Strict AND match across domain keywords (ignoring generic stop words)
-    Tier 3: OR match across domain keywords
-    Tier 4: Broad fallback on all tokens
-    """
     # Tier 1: Exact Phrase Match
     exact_match = Job.objects.filter(
         title__icontains=target_role,
@@ -83,32 +83,41 @@ def get_matching_jobs(target_role):
     if exact_match.exists():
         return exact_match
 
-    # Extract words
-    tokens = [w.lower() for w in re.findall(r'\b\w+\b', target_role)]
-    domain_terms = [w for w in tokens if w not in ROLE_STOP_WORDS and len(w) > 1]
-    search_terms = domain_terms if domain_terms else tokens
+    # Extract words while preserving symbols like C#, C++, .NET, Node.js
+    raw_tokens = [re.sub(r'^[^\w.#+]+|[^\w.#+]+$', '', w.lower()) for w in target_role.split()]
+    tokens = [w for w in raw_tokens if len(w) > 1 or w in {'c', 'r'}]
+    domain_terms = [w for w in tokens if w not in ROLE_STOP_WORDS]
 
-    # Tier 2: Strict AND match on domain keywords (e.g. 'django' AND 'backend')
-    and_query = Q()
-    for term in search_terms:
-        and_query &= Q(title__icontains=term)
-    and_matches = Job.objects.filter(and_query, skills__isnull=False).distinct()
-    if and_matches.exists():
-        return and_matches
+    all_jobs = list(Job.objects.filter(skills__isnull=False).prefetch_related('skills').distinct())
 
-    # Tier 3: OR match on domain keywords (e.g. 'django' OR 'backend')
-    or_query = Q()
-    for term in search_terms:
-        or_query |= Q(title__icontains=term)
-    or_matches = Job.objects.filter(or_query, skills__isnull=False).distinct()
-    if or_matches.exists():
-        return or_matches
+    if domain_terms:
+        # Tier 2: Strict AND match on domain keywords in title
+        and_ids = [j.id for j in all_jobs if all(_has_term(j.title, t) for t in domain_terms)]
+        if and_ids:
+            return Job.objects.filter(id__in=and_ids).distinct()
 
-    # Tier 4: Broadest fallback on all original tokens
-    fallback_query = Q()
-    for token in tokens:
-        fallback_query |= Q(title__icontains=token)
-    return Job.objects.filter(fallback_query, skills__isnull=False).distinct()
+        # Tier 3: OR match on domain keywords in title
+        or_ids = [j.id for j in all_jobs if any(_has_term(j.title, t) for t in domain_terms)]
+        if or_ids:
+            return Job.objects.filter(id__in=or_ids).distinct()
+
+        # Tier 4: Match domain keywords in extracted skills or job description
+        skill_desc_ids = [
+            j.id for j in all_jobs
+            if any(
+                any(_has_term(s.name, t) for s in j.skills.all()) or _has_term(j.description, t)
+                for t in domain_terms
+            )
+        ]
+        if skill_desc_ids:
+            return Job.objects.filter(id__in=skill_desc_ids).distinct()
+
+        # Stop here: never dilute a specific tech search with unrelated "developer" jobs
+        return Job.objects.none()
+
+    # Generic fallback ONLY when user searched only stop-words (e.g. "Senior Developer")
+    fallback_ids = [j.id for j in all_jobs if any(_has_term(j.title, t) for t in tokens)]
+    return Job.objects.filter(id__in=fallback_ids).distinct()
 
 
 def analyze_skill_gap(user_skills, target_role):
