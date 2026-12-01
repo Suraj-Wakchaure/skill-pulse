@@ -25,35 +25,38 @@ export default function LandingPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const metricCards = [
+    { label: 'Jobs Analyzed', value: stats?.totalJobs || 0, icon: Briefcase, color: 'bg-blue-50 text-blue-600' },
+    { label: 'Unique Skills', value: stats?.uniqueSkills || 0, icon: Code2, color: 'bg-orange-50 text-orange-600' },
+    { label: 'Tech Domains', value: stats?.totalCategories || 0, icon: Layers, color: 'bg-emerald-50 text-emerald-600' },
+    { label: 'Avg Skills / Job', value: stats?.avgSkillsPerJob || 0, icon: TrendingUp, color: 'bg-amber-50 text-amber-600' },
+  ];
+
   return (
-    <div className="space-y-16 pb-20">
+    <div className="space-y-12 pb-16">
       
       {/* 1. HERO SECTION */}
-      <section className="pt-20 pb-12 px-6 text-center max-w-4xl mx-auto">
-        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-orange-50 border border-orange-200 text-orange-600 text-xs font-semibold uppercase tracking-wider mb-6">
-          <span>AI-Powered Tech Labor Intelligence</span>
-        </div>
-        
-        <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight">
+      <section className="pt-16 pb-8 px-6 text-center max-w-4xl mx-auto">
+        <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 leading-tight">
           Discover Market Demand. <br className="hidden sm:block" />
           <span className="text-orange-500">Bridge Your Tech Gap.</span>
         </h1>
         
-        <p className="mt-6 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed">
+        <p className="mt-4 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">
           SkillPulse analyzes live hiring trends, extracts critical skills using AI, and generates step-by-step career roadmaps tailored to companies hiring today.
         </p>
 
-        <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Link
             to="/skill-gap"
-            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-xl shadow-sm hover:shadow transition-all"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-xl"
           >
             <span>Analyze Your Skill Gap</span>
             <ArrowRight size={18} />
           </Link>
           <Link
             to="/signup"
-            className="w-full sm:w-auto px-6 py-3.5 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-xl border border-slate-200 transition-all shadow-sm"
+            className="w-full sm:w-auto px-6 py-3 bg-white hover:bg-slate-50 text-slate-700 font-semibold rounded-xl border border-slate-200"
           >
             Create Free Account
           </Link>
@@ -62,66 +65,28 @@ export default function LandingPage() {
 
       {/* 2. LIVE METRICS GRID */}
       <section className="max-w-6xl mx-auto px-6">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-          
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div className="w-10 h-10 bg-blue-50 text-blue-600 rounded-xl flex items-center justify-center mb-4">
-              <Briefcase size={20} />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-slate-500">Jobs Analyzed</p>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {metricCards.map(({ label, value, icon: Icon, color }) => (
+            <div key={label} className="bg-white p-5 rounded-xl border border-slate-200">
+              <div className={`w-10 h-10 ${color} rounded-lg flex items-center justify-center mb-3`}>
+                <Icon size={20} />
+              </div>
+              <p className="text-sm text-slate-500">{label}</p>
               <h3 className="text-3xl font-bold text-slate-900 mt-1">
-                {loading ? "..." : stats?.totalJobs || 0}
+                {loading ? '...' : value}
               </h3>
             </div>
-          </div>
-
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div className="w-10 h-10 bg-orange-50 text-orange-600 rounded-xl flex items-center justify-center mb-4">
-              <Code2 size={20} />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-slate-500">Unique Skills</p>
-              <h3 className="text-3xl font-bold text-slate-900 mt-1">
-                {loading ? "..." : stats?.uniqueSkills || 0}
-              </h3>
-            </div>
-          </div>
-
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div className="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center mb-4">
-              <Layers size={20} />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-slate-500">Tech Domains</p>
-              <h3 className="text-3xl font-bold text-slate-900 mt-1">
-                {loading ? "..." : stats?.totalCategories || 0}
-              </h3>
-            </div>
-          </div>
-
-          <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
-            <div className="w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center mb-4">
-              <TrendingUp size={20} />
-            </div>
-            <div>
-              <p className="text-sm font-medium text-slate-500">Avg Skills / Job</p>
-              <h3 className="text-3xl font-bold text-slate-900 mt-1">
-                {loading ? "..." : stats?.avgSkillsPerJob || 0}
-              </h3>
-            </div>
-          </div>
-
+          ))}
         </div>
       </section>
 
       {/* 3. TOP IN-DEMAND SKILLS & CATEGORIES */}
-      <section className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <section className="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         {/* Left Column: Top Skills Demand Bars */}
-        <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="flex items-center gap-2 mb-6">
-            <Trophy className="text-orange-500" size={22} />
+        <div className="bg-white p-6 rounded-xl border border-slate-200">
+          <div className="flex items-center gap-2 mb-5">
+            <Trophy className="text-orange-500" size={20} />
             <h2 className="text-xl font-bold text-slate-900">Top Market Technologies</h2>
           </div>
 
@@ -135,12 +100,8 @@ export default function LandingPage() {
                     <span className="text-slate-800">{item.skill}</span>
                     <span className="text-slate-500">{item.percentage} ({item.jobs} jobs)</span>
                   </div>
-                  {/* Clean Visual Progress Bar */}
                   <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-                    <div
-                      className="h-full bg-orange-500 rounded-full transition-all duration-500"
-                      style={{ width: item.percentage }}
-                    />
+                    <div className="h-full bg-orange-500 rounded-full" style={{ width: item.percentage }} />
                   </div>
                 </div>
               ))
@@ -149,24 +110,24 @@ export default function LandingPage() {
         </div>
 
         {/* Right Column: Market Categories Breakdown */}
-        <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between">
+        <div className="bg-white p-6 rounded-xl border border-slate-200 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <Layers className="text-orange-500" size={22} />
+              <Layers className="text-orange-500" size={20} />
               <h2 className="text-xl font-bold text-slate-900">Demand by Domain</h2>
             </div>
-            <p className="text-sm text-slate-500 mb-6">
+            <p className="text-sm text-slate-500 mb-5">
               Distribution of required competencies across current hiring posts.
             </p>
 
-            <div className="flex flex-wrap gap-2.5">
+            <div className="flex flex-wrap gap-2">
               {loading ? (
                 <p className="text-sm text-slate-400">Loading domains...</p>
               ) : (
                 categories.map((cat) => (
                   <div
                     key={cat.category}
-                    className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium text-slate-700 hover:border-orange-300 transition-colors"
+                    className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-sm font-medium text-slate-700"
                   >
                     <span>{cat.category}</span>
                     <span className="px-2 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">
@@ -178,7 +139,7 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <div className="mt-8 pt-6 border-t border-slate-100">
+          <div className="mt-6 pt-4 border-t border-slate-100">
             <Link
               to="/skill-gap"
               className="text-sm font-semibold text-orange-600 hover:text-orange-700 flex items-center gap-1.5"

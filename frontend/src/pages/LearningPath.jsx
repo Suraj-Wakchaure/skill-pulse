@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import ReactMarkdown from 'react-markdown';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
@@ -10,18 +10,14 @@ import {
 
 export default function LearningPath() {
   const { user } = useAuth();
-  const navigate = useNavigate();
 
   const [paths, setPaths] = useState([]);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(user));
 
   // Fetch saved paths from Django on load
   useEffect(() => {
-    if (!user) {
-      setLoading(false);
-      return;
-    }
+    if (!user) return;
 
     api.get('/paths/')
       .then((res) => {
@@ -256,12 +252,12 @@ export default function LearningPath() {
 
       {/* Full AI Roadmap Viewer for this Track */}
       {current.ai_roadmap && (
-        <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-4">
           <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
             <Sparkles size={20} className="text-orange-500" />
             <h3 className="text-lg font-bold text-slate-900">Complete AI Transition Guide</h3>
           </div>
-          <div className="prose prose-slate max-w-none text-xs sm:text-sm text-slate-700 leading-relaxed">
+          <div className="text-xs sm:text-sm text-slate-700 leading-relaxed space-y-3">
             <ReactMarkdown>{current.ai_roadmap}</ReactMarkdown>
           </div>
         </div>

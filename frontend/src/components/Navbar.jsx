@@ -1,7 +1,7 @@
 import React from "react";
 import {Link, useNavigate} from 'react-router-dom';
 import {useAuth} from '../context/AuthContext'
-import { Sparkles,LogOut, User } from "lucide-react";
+import { LogOut, User } from "lucide-react";
 
 export default function Navbar(){
     const {user, logout} = useAuth();
@@ -17,10 +17,8 @@ export default function Navbar(){
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
         
         {/* 1. Brand Logo */}
-        <Link to="/" className="flex items-center gap-2 font-bold text-xl text-slate-900">
-          <div className="p-1.5 bg-orange-50 text-orange-600 rounded-lg border border-orange-200">
-            <Sparkles size={20} />
-          </div>
+        <Link to="/" className="flex items-center gap-2.5 font-bold text-xl text-slate-900">
+          <img src="/favicon.png" alt="SkillPulse" className="w-8 h-8 rounded-lg object-cover" />
           <span>Skill<span className="text-orange-500">Pulse</span></span>
         </Link>
 

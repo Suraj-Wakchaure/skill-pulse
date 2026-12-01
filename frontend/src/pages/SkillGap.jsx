@@ -82,30 +82,30 @@ export default function SkillGap() {
     }
   };
 
+  const scoreCards = results
+    ? [
+        { label: 'Match Score', value: `${results.match_percentage}%`, icon: Target, color: 'bg-orange-50 text-orange-600' },
+        { label: 'Verified Skills', value: results.skills_you_have?.length || 0, icon: CheckCircle2, color: 'bg-emerald-50 text-emerald-600' },
+        { label: 'Jobs Analyzed', value: results.total_jobs_analyzed, icon: TrendingUp, color: 'bg-blue-50 text-blue-600' },
+      ]
+    : [];
+
   return (
-    <div className="max-w-5xl mx-auto px-6 py-12 space-y-10">
+    <div className="max-w-5xl mx-auto px-6 py-10 space-y-8">
       
       {/* 1. HEADER */}
       <div className="text-center max-w-2xl mx-auto space-y-2">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-orange-50 border border-orange-200 text-orange-600 text-xs font-semibold uppercase tracking-wider mb-2">
-          <Sparkles size={14} />
-          <span>Intelligent Gap Analysis</span>
-        </div>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-          Benchmark Your Tech Skills
-        </h1>
+        <h1 className="text-3xl font-extrabold text-slate-900">Benchmark Your Tech Skills</h1>
         <p className="text-slate-600 text-sm sm:text-base">
           Compare your current skillset against live job requirements and get an AI-tailored career roadmap.
         </p>
       </div>
 
       {/* 2. ANALYZER FORM CARD */}
-      <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
-        <form onSubmit={handleAnalyze} className="space-y-6">
-          
-          {/* Target Role Input */}
+      <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-5">
+        <form onSubmit={handleAnalyze} className="space-y-5">
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Target Career Role
             </label>
             <input
@@ -114,13 +114,12 @@ export default function SkillGap() {
               value={role}
               onChange={(e) => setRole(e.target.value)}
               placeholder="e.g. Full stack developer, Frontend developer"
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white text-sm transition-all"
+              className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white"
             />
           </div>
 
-          {/* User Current Skills Input */}
           <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+            <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               Your Current Skills (Comma separated)
             </label>
             <input
@@ -129,18 +128,17 @@ export default function SkillGap() {
               value={skillsInput}
               onChange={(e) => setSkillsInput(e.target.value)}
               placeholder="React, JavaScript, Node.js, SQL"
-              className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white text-sm transition-all"
+              className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 focus:bg-white"
             />
 
-            {/* Quick-Add Chips */}
-            <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-              <span className="text-slate-400 font-medium">Quick add:</span>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+              <span className="text-slate-400">Quick add:</span>
               {popularSkills.map((skill) => (
                 <button
                   type="button"
                   key={skill}
                   onClick={() => addSkillChip(skill)}
-                  className="px-2.5 py-1 bg-slate-100 hover:bg-orange-50 hover:text-orange-600 text-slate-600 rounded-lg transition-colors border border-slate-200"
+                  className="px-2.5 py-1 bg-slate-100 hover:bg-orange-50 hover:text-orange-600 text-slate-600 rounded-md border border-slate-200"
                 >
                   + {skill}
                 </button>
@@ -148,16 +146,15 @@ export default function SkillGap() {
             </div>
           </div>
 
-          {/* Submit Button */}
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-xl shadow-sm transition-all text-sm flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-3 bg-orange-500 hover:bg-orange-600 text-white font-semibold rounded-xl text-sm flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {loading ? (
               <>
                 <Loader2 size={18} className="animate-spin" />
-                <span>Scanning live PostgreSQL market demand & generating roadmap...</span>
+                <span>Analyzing market demand & generating roadmap...</span>
               </>
             ) : (
               <>
@@ -169,7 +166,7 @@ export default function SkillGap() {
         </form>
 
         {error && (
-          <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-600 text-sm flex items-center gap-2">
+          <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-600 text-sm flex items-center gap-2">
             <AlertCircle size={18} className="shrink-0" />
             <span>{error}</span>
           </div>
@@ -178,61 +175,32 @@ export default function SkillGap() {
 
       {/* 3. RESULTS DASHBOARD */}
       {results && (
-        <div className="space-y-8 animate-fadeIn">
+        <div className="space-y-6">
           
           {/* Top Score Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Match Score</p>
-                <h3 className="text-3xl font-extrabold text-slate-900 mt-1">
-                  {results.match_percentage}%
-                </h3>
+            {scoreCards.map(({ label, value, icon: Icon, color }) => (
+              <div key={label} className="bg-white p-5 rounded-xl border border-slate-200 flex items-center justify-between">
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">{label}</p>
+                  <h3 className="text-3xl font-extrabold text-slate-900 mt-1">{value}</h3>
+                </div>
+                <div className={`w-12 h-12 rounded-xl ${color} flex items-center justify-center`}>
+                  <Icon size={22} />
+                </div>
               </div>
-              <div className="w-14 h-14 rounded-2xl bg-orange-50 text-orange-600 flex items-center justify-center border border-orange-200">
-                <Target size={24} />
-              </div>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Verified Skills</p>
-                <h3 className="text-3xl font-extrabold text-slate-900 mt-1">
-                  {results.skills_you_have?.length || 0}
-                </h3>
-              </div>
-              <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center border border-emerald-200">
-                <CheckCircle2 size={24} />
-              </div>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
-              <div>
-                <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Jobs Analyzed</p>
-                <h3 className="text-3xl font-extrabold text-slate-900 mt-1">
-                  {results.total_jobs_analyzed}
-                </h3>
-              </div>
-              <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-200">
-                <TrendingUp size={24} />
-              </div>
-            </div>
-
+            ))}
           </div>
 
           {/* Hiring Companies Context */}
           {results.top_companies?.length > 0 && (
-            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3 flex-wrap">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500 shrink-0">
+            <div className="bg-white p-5 rounded-xl border border-slate-200 flex items-center gap-2.5 flex-wrap">
+              <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500">
                 <Building2 size={16} />
                 <span>Active Employers:</span>
               </div>
               {results.top_companies.map((company, idx) => (
-                <span
-                  key={idx}
-                  className="px-3 py-1 bg-slate-50 border border-slate-200 rounded-lg text-xs font-semibold text-slate-700"
-                >
+                <span key={idx} className="px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-md text-xs font-medium text-slate-700">
                   {company}
                 </span>
               ))}
@@ -240,18 +208,17 @@ export default function SkillGap() {
           )}
 
           {/* Missing Skills Priority Table */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="p-6 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="bg-white rounded-xl border border-slate-200 overflow-hidden">
+            <div className="p-5 border-b border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-xl font-bold text-slate-900">Priority Skills to Learn</h2>
-                <p className="text-xs text-slate-500 mt-0.5">Ranked by actual demand in current job postings</p>
+                <h2 className="text-lg font-bold text-slate-900">Priority Skills to Learn</h2>
+                <p className="text-xs text-slate-500">Ranked by demand in matching job postings</p>
               </div>
 
-              {/* SAVE TO LEARNING PATH BUTTON */}
               <button
                 onClick={handleSavePath}
                 disabled={saveStatus === 'saving' || saveStatus === 'saved'}
-                className={`px-5 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 transition-all shadow-sm ${
+                className={`px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 ${
                   saveStatus === 'saved'
                     ? 'bg-emerald-50 text-emerald-700 border border-emerald-300'
                     : 'bg-orange-500 hover:bg-orange-600 text-white'
@@ -265,7 +232,7 @@ export default function SkillGap() {
                 ) : saveStatus === 'saving' ? (
                   <>
                     <Loader2 size={16} className="animate-spin" />
-                    <span>Saving track...</span>
+                    <span>Saving...</span>
                   </>
                 ) : (
                   <>
@@ -278,12 +245,12 @@ export default function SkillGap() {
 
             <div className="divide-y divide-slate-100">
               {results.skills_missing?.map((item, idx) => (
-                <div key={idx} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 transition-colors">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2.5">
-                      <span className="text-base font-bold text-slate-900">{item.skill}</span>
+                <div key={idx} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-bold text-slate-900">{item.skill}</span>
                       <span
-                        className={`text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border ${
+                        className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                           item.priority === 'CRITICAL'
                             ? 'bg-red-50 text-red-600 border-red-200'
                             : item.priority === 'HIGH'
@@ -294,27 +261,22 @@ export default function SkillGap() {
                         {item.priority}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500">Estimated learning timeline: {item.estimated_time}</p>
+                    <p className="text-xs text-slate-500">Timeline: {item.estimated_time}</p>
                   </div>
-
-                  <div className="flex items-center gap-3">
-                    <span className="text-xs font-semibold text-slate-500">{item.percentage}% of matching jobs</span>
-                  </div>
+                  <span className="text-xs font-semibold text-slate-500">{item.percentage}% of matching jobs</span>
                 </div>
               ))}
             </div>
           </div>
 
           {/* AI Career Mentor Roadmap */}
-          <div className="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
-            <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100">
-              <div className="p-2 bg-orange-50 text-orange-600 rounded-xl border border-orange-200">
-                <Sparkles size={20} />
-              </div>
-              <h2 className="text-2xl font-bold text-slate-900">Your AI Career Roadmap</h2>
+          <div className="bg-white p-6 rounded-xl border border-slate-200 space-y-4">
+            <div className="flex items-center gap-2 pb-3 border-b border-slate-100">
+              <Sparkles size={20} className="text-orange-500" />
+              <h2 className="text-xl font-bold text-slate-900">Your AI Career Roadmap</h2>
             </div>
 
-            <div className="prose prose-slate max-w-none text-slate-700 text-sm leading-relaxed space-y-4">
+            <div className="text-slate-700 text-sm leading-relaxed space-y-3">
               <ReactMarkdown>{results.ai_roadmap}</ReactMarkdown>
             </div>
           </div>
