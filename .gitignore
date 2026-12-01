@@ -1,13 +1,52 @@
-old_code/
 
+# 1. Environment Secrets (CRITICAL: Never commit API keys or passwords to Git)
 .env
+.env.*
+**/.env
+**/.env.*
+*.env
 
-venv/
-.venv/
-
+# 2. Python & Virtual Environments
 __pycache__/
+**/*__pycache__*
+*.py[cod]
+*$py.class
+.venv/
+venv/
+**/.venv/
+env/
+ENV/
 
+# 3. Databases & Local Settings
 *.sqlite3
 *.db
+db.sqlite3
+db.sqlite3-journal
+local_settings.py
 
-docs/
+# 4. Node.js & Frontend (React / Vite)
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+dist-ssr/
+*.local
+
+# 5. Logs & Debugging
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# 6. Operating System & IDE Artifacts
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+
+
+old_code/
